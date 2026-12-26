@@ -1,0 +1,6 @@
+{
+  "name": "Phone Call UI",
+  "description": "Interactive mobile phone call interface featuring an Active In-Call view with live timer, toggleable call controls, in-call keypad, dialer, and calling screens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
