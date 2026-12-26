@@ -14,6 +14,7 @@ import {
 interface CallingScreenProps {
   caller: Contact;
   controls: CallControls;
+  callDirection?: 'incoming' | 'outgoing';
   onToggleControl: (key: keyof CallControls) => void;
   onAccept: () => void;
   onReject: () => void;
@@ -23,6 +24,7 @@ interface CallingScreenProps {
 export function CallingScreen({
   caller,
   controls,
+  callDirection = 'incoming',
   onToggleControl,
   onAccept,
   onReject,
@@ -48,7 +50,7 @@ export function CallingScreen({
           {caller.name}
         </h1>
         <p className="mt-2 text-[12px] font-medium tracking-[0.16em] text-white/75 uppercase">
-          Calling
+          {callDirection === 'outgoing' ? 'Dialing' : 'Calling'}
         </p>
       </header>
 
@@ -103,30 +105,38 @@ export function CallingScreen({
           </button>
         </div>
 
-        <footer className="mx-auto flex w-full max-w-[260px] items-center justify-between">
+        <footer
+          className={`mx-auto flex w-full max-w-[260px] items-center ${
+            callDirection === 'outgoing' ? 'justify-center' : 'justify-between'
+          }`}
+        >
           <div className="flex flex-col items-center">
             <button
               type="button"
               onClick={onReject}
-              aria-label="Reject call"
+              aria-label={callDirection === 'outgoing' ? 'End call' : 'Reject call'}
               className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[#ef4336] text-white shadow-[0_12px_28px_rgba(239,67,54,0.42)] transition-all duration-150 hover:bg-[#f64e41] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               <EndCallGlyph className="h-7 w-7" />
             </button>
-            <span className="mt-2.5 text-[11px] font-medium text-white/75">Reject</span>
+            <span className="mt-2.5 text-[11px] font-medium text-white/75">
+              {callDirection === 'outgoing' ? 'End Call' : 'Reject'}
+            </span>
           </div>
 
-          <div className="flex flex-col items-center">
-            <button
-              type="button"
-              onClick={onAccept}
-              aria-label="Accept call"
-              className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[#38d367] text-white shadow-[0_12px_28px_rgba(56,211,103,0.42)] transition-all duration-150 hover:bg-[#44de72] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              <AnswerCallGlyph className="h-7 w-7" />
-            </button>
-            <span className="mt-2.5 text-[11px] font-medium text-white/75">Accept</span>
-          </div>
+          {callDirection === 'incoming' && (
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={onAccept}
+                aria-label="Accept call"
+                className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[#38d367] text-white shadow-[0_12px_28px_rgba(56,211,103,0.42)] transition-all duration-150 hover:bg-[#44de72] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <AnswerCallGlyph className="h-7 w-7" />
+              </button>
+              <span className="mt-2.5 text-[11px] font-medium text-white/75">Accept</span>
+            </div>
+          )}
         </footer>
       </div>
 

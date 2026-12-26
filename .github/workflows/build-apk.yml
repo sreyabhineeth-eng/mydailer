@@ -34,33 +34,13 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Add Android platform
+      - name: Add Android platform & patch native dialer
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          node android-native/patch-android.mjs
           npx cap sync android
-
-      - name: Add native Android permissions
-        run: |
-          node -e '
-            const fs = require("fs");
-            const path = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(path, "utf8");
-            const perms = [
-              "android.permission.READ_CONTACTS",
-              "android.permission.CALL_PHONE",
-            ];
-            for (const perm of perms) {
-              if (!xml.includes(perm)) {
-                xml = xml.replace(
-                  "<application",
-                  `    <uses-permission android:name="${perm}" />\n\n    <application`
-                );
-              }
-            }
-            fs.writeFileSync(path, xml);
-          '
 
       - name: Build Debug APK
         working-directory: android

@@ -38,6 +38,10 @@ type DialerTab = 'history' | 'keypad' | 'contacts';
 interface DialerScreenProps {
   contacts: Contact[];
   history: CallRecord[];
+  isNativeApp: boolean;
+  isDefaultDialer: boolean;
+  onRequestDefaultDialer: () => void;
+  onSyncNativeContacts: () => Promise<number>;
   onStartCall: (contact: Contact) => void;
   onImportContacts: (imported: Contact[]) => number;
   onAddContact: (contact: Contact) => void;
@@ -47,6 +51,10 @@ interface DialerScreenProps {
 export function DialerScreen({
   contacts,
   history,
+  isNativeApp,
+  isDefaultDialer,
+  onRequestDefaultDialer,
+  onSyncNativeContacts,
   onStartCall,
   onImportContacts,
   onAddContact,
@@ -101,12 +109,12 @@ export function DialerScreen({
     const cleaned = dialValue.trim();
     if (!cleaned) {
       const target = contacts[0] || PRIMARY_CALLER;
-      launchNativeCall(target.phone);
+      if (!isNativeApp) launchNativeCall(target.phone);
       onStartCall(target);
       return;
     }
     const sanitized = sanitizePhoneNumber(cleaned);
-    if (sanitized) {
+    if (sanitized && !isNativeApp) {
       launchNativeCall(sanitized);
     }
     const matched = contacts.find(
@@ -128,6 +136,19 @@ export function DialerScreen({
 
   const handlePickFromDevice = async () => {
     setStatusNote(null);
+    if (isNativeApp) {
+      try {
+        const count = await onSyncNativeContacts();
+        setStatusNote(
+          count > 0
+            ? `Synced ${count} phone contact${count === 1 ? '' : 's'}.`
+            : 'No new phone contacts found or permission denied.'
+        );
+      } catch {
+        setStatusNote('Please allow Contacts permission to sync your phonebook.');
+      }
+      return;
+    }
     if (!pickerSupported) {
       setStatusNote(
         'Direct contact access is only allowed in Android Chrome. Use Import .vcf or + Add below.'
@@ -198,7 +219,17 @@ export function DialerScreen({
   };
 
   return (
-    <div className="screen-dialer-bg animate-screen-in relative flex h-full w-full flex-col justify-between overflow-hidden px-7 pb-8 pt-14 text-white select-none">
+    <div className="screen-dialer-bg animate-screen-in relative flex h-full w-full flex-col justify-between overflow-hidden px-7 pb-8 pt-12 text-white select-none">
+      {isNativeApp && !isDefaultDialer && (
+        <button
+          type="button"
+          onClick={onRequestDefaultDialer}
+          className="mb-2 flex min-h-[38px] w-full items-center justify-center rounded-xl border border-white/25 bg-white/[0.12] px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white/[0.2]"
+        >
+          Set as Default Phone App
+        </button>
+      )}
+
       {/* Main Area */}
       {tab === 'keypad' && (
         <div className="flex flex-1 flex-col justify-between">
@@ -276,7 +307,7 @@ export function DialerScreen({
                   <button
                     type="button"
                     onClick={() => {
-                      launchNativeCall(item.phone);
+                      if (!isNativeApp) launchNativeCall(item.phone);
                       const found = contacts.find((c) => c.phone === item.phone);
                       onStartCall(
                         found || {
@@ -412,7 +443,7 @@ export function DialerScreen({
                   <button
                     type="button"
                     onClick={() => {
-                      launchNativeCall(person.phone);
+                      if (!isNativeApp) launchNativeCall(person.phone);
                       onStartCall(person);
                     }}
                     className="flex min-h-[48px] min-w-0 flex-1 items-center justify-between gap-3 text-left transition-opacity hover:opacity-85"

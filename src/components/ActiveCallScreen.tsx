@@ -30,6 +30,7 @@ interface ActiveCallScreenProps {
   onAddParticipant: (contact: Contact) => void;
   onRemoveParticipant: (contactId: string) => void;
   onSendMessage: (text: string) => void;
+  onSendDtmf?: (digit: string) => void;
   onEndCall: () => void;
 }
 
@@ -45,6 +46,7 @@ export function ActiveCallScreen({
   onAddParticipant,
   onRemoveParticipant,
   onSendMessage,
+  onSendDtmf,
   onEndCall,
 }: ActiveCallScreenProps) {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>('none');
@@ -77,6 +79,7 @@ export function ActiveCallScreen({
 
   const handleDtmfPress = (digit: string) => {
     playDtmfTone(digit);
+    onSendDtmf?.(digit);
     setDtmfInput((prev) => (prev + digit).slice(-18));
   };
 
